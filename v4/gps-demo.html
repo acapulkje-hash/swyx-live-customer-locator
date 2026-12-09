@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swyx V4 GPS test</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body { margin: 0; font: 15px system-ui, sans-serif; }
+header { padding: 12px; }
+button { margin: 0 6px 6px 0; padding: 7px; }
+#map { height: 72vh; min-height: 260px; }
+</style>
+<header>
+  <strong>Swyx V4 · Fictional GPS data only</strong>
+  <p>
+    <button id="a">Test point A</button>
+    <button id="b">Test point B</button>
+    <button id="stale">Simulate stale fix</button>
+  </p>
+  <div id="status" role="status">No fix yet.</div>
+</header>
+<div id="map" aria-label="Fictional GPS test map"></div>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const statusLine = document.getElementById('status');
+const map = L.map('map').setView([52.15, 5.2], 8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors',
+  maxZoom: 19
+}).addTo(map);
+const gps = L.layerGroup().addTo(map);
+
+function showFix(fix) {
+  gps.clearLayers();
+  if (Date.now() - fix.time >= 10 * 60 * 1000) {
+    statusLine.textContent = 'GPS unavailable: the test fix is stale.';
+    return;
+  }
+  L.marker(fix.point).bindTooltip('Demo phone').addTo(gps);
+  L.circle(fix.point, {radius: fix.accuracy, color: '#53318c'}).addTo(gps);
+  map.setView(fix.point, 14);
+  statusLine.textContent = 'Simulated fix: ' + new Date(fix.time).toLocaleTimeString()
+    + ' · Accuracy: ±' + fix.accuracy + ' m';
+}
+document.getElementById('a').onclick = () => showFix({
+  point: [52.37, 4.89], accuracy: 80, time: Date.now()
+});
+document.getElementById('b').onclick = () => showFix({
+  point: [52.09, 5.12], accuracy: 120, time: Date.now()
+});
+document.getElementById('stale').onclick = () => showFix({
+  point: [52.09, 5.12], accuracy: 120, time: Date.now() - 11 * 60 * 1000
+});
+</script>
+</html>
