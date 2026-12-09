@@ -48,6 +48,10 @@
       <button type="submit">Locate customer</button><button type="button" id="resetCustomers">Show all</button>
     </form>
   </div>
+  <div class="toolbar" style="border-top:1px solid #ddd">
+    <button id="demoPhoneToggle" type="button" aria-pressed="false">Show demo phone</button>
+    <span style="font-size:12px">Fictional marker near Utrecht. No live GPS connected.</span>
+  </div>
   <div id="sdkStatus" role="status" style="padding:4px 12px;font-size:12px">SDK not connected — manual lookup available.</div>
   <div id="customerStatus" role="status" style="padding:4px 12px;font-size:12px">Select your local customer CSV.</div>
   <div id="tileStatus" role="status" style="padding:4px 12px;font-size:11px">Map diagnostics: initializing</div>
@@ -121,6 +125,35 @@
     baseTiles.on('tileerror', () => { tileFail++; tileReport(); });
     baseTiles.addTo(map);
     tileReport();
+
+    // Fictional phone position for the test branch. No feeds or credentials.
+    const demoPhonePosition = [52.0907, 5.1214];
+    const demoPhoneToggle = document.getElementById('demoPhoneToggle');
+    let demoPhoneMarker = null;
+
+    demoPhoneToggle.addEventListener('click', () => {
+      if (demoPhoneMarker) {
+        map.removeLayer(demoPhoneMarker);
+        demoPhoneMarker = null;
+      } else {
+        demoPhoneMarker = L.circleMarker(demoPhonePosition, {
+          radius: 8,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: '#7c3aed',
+          fillOpacity: 1,
+          interactive: false
+        }).bindTooltip('Demo phone (fictional)', {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -8],
+          opacity: 1
+        }).addTo(map);
+      }
+
+      demoPhoneToggle.setAttribute('aria-pressed', String(Boolean(demoPhoneMarker)));
+      demoPhoneToggle.textContent = demoPhoneMarker ? 'Hide demo phone' : 'Show demo phone';
+    });
 
     let marker = null;
     let lastRequest = 0;
@@ -403,3 +436,4 @@
 
 </body>
 </html>
+
